@@ -1,0 +1,55 @@
+name: Destroy (Select Region / Service)
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        type: choice
+        description: "Target region"
+        options: [main, dr]
+        required: true
+      service:
+        type: choice
+        description: "Service to destroy"
+        options: [web, app]
+        required: true
+      confirm:
+        description: "Type DESTROY to confirm"
+        required: true
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 🔒 안전 가드 (DESTROY 입력 안 하면 즉시 종료)
+      - name: Confirm destroy
+        run: |
+          if [ "${{ inputs.confirm }}" != "DESTROY" ]; then
+            echo "❌ Destroy not confirmed. Type DESTROY to proceed."
+            exit 1
+          fi
+          echo "✅ Destroy confirmed."
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      # 🔥 WEB destroy
+      - name: Destroy WEB
+        if: ${{ inputs.service == 'web' }}
+        run: |
+          echo "🔥 Destroying WEB in region: ${{ inputs.region }}"
+          npm run destroy:web -- --region=${{ inputs.region }}
+
+      # 🔥 APP destroy
+      - name: Destroy APP
+        if: ${{ inputs.service == 'app' }}
+        run: |
+          echo "🔥 Destroying APP in region: ${{ inputs.region }}"
+          npm run destroy:app -- --region=${{ inputs.region }}
