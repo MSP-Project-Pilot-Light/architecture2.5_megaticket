@@ -6,14 +6,14 @@
 # ALB (Public Subnet에 배치)
 # -----------------------------------------------------------------------------
 resource "aws_lb" "dr" {
-  name               = "${var.project_name}-DR-ALB"
+  name               = "${var.project_name}-Mumbai-ALB"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = [aws_subnet.public_a.id, aws_subnet.public_c.id]
 
   tags = {
-    Name = "${var.project_name}-DR-ALB"
+    Name = "${var.project_name}-Mumbai-ALB"
   }
 }
 
@@ -21,7 +21,7 @@ resource "aws_lb" "dr" {
 # Target Group - Web (Port 3000)
 # -----------------------------------------------------------------------------
 resource "aws_lb_target_group" "web" {
-  name     = "${var.project_name}-DR-Web-TG"
+  name     = "${var.project_name}-Mumbai-Web-TG"
   port     = 3000
   protocol = "HTTP"
   vpc_id   = aws_vpc.dr.id
@@ -36,7 +36,7 @@ resource "aws_lb_target_group" "web" {
   }
 
   tags = {
-    Name = "${var.project_name}-DR-Web-TG"
+    Name = "${var.project_name}-Mumbai-Web-TG"
   }
 }
 

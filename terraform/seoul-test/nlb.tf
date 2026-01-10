@@ -6,14 +6,14 @@
 # NLB (Public Subnet에 배치)
 # -----------------------------------------------------------------------------
 resource "aws_lb" "nlb" {
-  name               = "${var.project_name}-NLB"
+  name               = "${var.project_name}-Osaka-NLB"
   internal           = true
   load_balancer_type = "network"
   subnets            = [aws_subnet.private_a.id, aws_subnet.private_c.id]
   enable_cross_zone_load_balancing = true
 
   tags = {
-    Name = "${var.project_name}-NLB"
+    Name = "${var.project_name}-Osaka-NLB"
   }
 }
 
@@ -21,7 +21,7 @@ resource "aws_lb" "nlb" {
 # Target Group - App for NLB (TCP Port 3001)
 # -----------------------------------------------------------------------------
 resource "aws_lb_target_group" "app_nlb" {
-  name        = "${var.project_name}-App-NLB-TG"
+  name        = "${var.project_name}-Osaka-App-NLB-TG"
   port        = 3001
   protocol    = "TCP"
   vpc_id      = aws_vpc.main.id
@@ -37,7 +37,7 @@ resource "aws_lb_target_group" "app_nlb" {
   }
 
   tags = {
-    Name = "${var.project_name}-App-NLB-TG"
+    Name = "${var.project_name}-Osaka-App-NLB-TG"
   }
 }
 
