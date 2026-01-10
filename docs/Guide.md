@@ -67,14 +67,14 @@ npm install @aws-sdk/client-bedrock-runtime
 ```
 
 ### 3.2 Bedrock 클라이언트 설정 (`lib/bedrock.ts`)
-SDK 클라이언트 인스턴스를 생성하는 유틸리티 파일을 작성합니다. 리전은 `ap-northeast-2` (서울)를 사용합니다.
+SDK 클라이언트 인스턴스를 생성하는 유틸리티 파일을 작성합니다. 리전은 `ap-northeast-3` (오사카)를 사용합니다.
 
 ```typescript
 // lib/bedrock.ts
 import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 
 export const bedrockClient = new BedrockRuntimeClient({
-  region: "ap-northeast-2", // 서울 리전 사용
+  region: "ap-northeast-3", // 오사카 리전 사용
 });
 ```
 

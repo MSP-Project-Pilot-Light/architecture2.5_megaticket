@@ -1,5 +1,5 @@
 # =============================================================================
-# NLB Target Group - DR Tokyo
+# NLB Target Group - Mumbai Region
 # =============================================================================
 # NLB 자체는 Step Function이 생성하지만, Target Group과 ASG 연결은 Terraform에서 관리합니다.
 # Step Function은 생성한 NLB Listener를 이 Target Group에 연결하기만 하면 됩니다.

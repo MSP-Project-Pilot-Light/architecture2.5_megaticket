@@ -66,7 +66,7 @@ cd ~
 rm -rf megaticket 
 
 # 2. 소스 코드 복제
-git clone https://github.com/seolhyebom/megaticket.git
+git clone https://github.com/sOsakahyebom/megaticket.git
 cd megaticket
 
 # 3. 전체 의존성 설치 (필수: 여기서 해야 모든 앱이 연결됨!)
@@ -82,7 +82,7 @@ npm install
 ### A. Web 인스턴스 (Frontend) - Port 3000
 ```bash
 # 1. 환경변수 설정
-export AWS_REGION=ap-northeast-2
+export AWS_REGION=ap-northeast-3
 
 # ★ App 인스턴스 API 연결을 위한 환경변수 (필수!)
 # [테스트 환경] 단일 인스턴스 - Private IP 사용
@@ -92,7 +92,7 @@ export AWS_REGION=ap-northeast-2
 export INTERNAL_API_URL=https://pilotlight-test.click
 
 # 영구 설정 (재접속 시에도 유지)
-echo 'export AWS_REGION=ap-northeast-2' >> ~/.bashrc
+echo 'export AWS_REGION=ap-northeast-3' >> ~/.bashrc
 echo 'export INTERNAL_API_URL=https://pilotlight-test.click' >> ~/.bashrc
 
 # 2. 빌드 (★ 반드시 루트에서 turbo로 빌드!)
@@ -112,15 +112,15 @@ pm2 startup
 
 ### B. App 인스턴스 (Backend) - Port 3001
 ```bash
-# 1. 환경변수 설정 (서울 리전 기본값)
+# 1. 환경변수 설정 (오사카 리전 기본값)
 export AWS_REGION=ap-northeast-2
 
 # 영구 설정 (재접속 시에도 유지)
 echo 'export AWS_REGION=ap-northeast-2' >> ~/.bashrc
 
 # (DR 리전 배포 시)
-# export AWS_REGION=ap-northeast-1
-# echo 'export AWS_REGION=ap-northeast-1' >> ~/.bashrc
+# export AWS_REGION=ap-south-1
+# echo 'export AWS_REGION=ap-south-1' >> ~/.bashrc
 # export DR_RECOVERY_MODE=true
 
 # 2. 빌드 (★ 반드시 루트에서 turbo로 빌드!)
@@ -199,7 +199,7 @@ cat /var/log/user-data.log
 
 ### A. 코드를 수정했거나 최신 코드를 받은 경우 (`git pull`)
 코드가 바뀌었으므로 **반드시 빌드**를 새로 해야 반영됩니다.
-Monorepo 구조이므로 **루트 폴더**에서 turbo를 사용하여 빌드합니다.
+MMumbairepo 구조이므로 **루트 폴더**에서 turbo를 사용하여 빌드합니다.
 
 ```bash
 # 0. 접속 후 필수 실행

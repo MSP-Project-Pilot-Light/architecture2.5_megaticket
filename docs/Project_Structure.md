@@ -129,8 +129,8 @@ bedrock_space/
 │   ├── Instance_Deployment_Guide.md # EC2 수동 배포 가이드
 │   ├── DR_Recovery_Test_Guide.md    # DR 복구 테스트 가이드
 │   ├── DR_Local_Test_Guide.md       # 로컬 DR 테스트 가이드
-│   ├── Terraform_Main_Seoul.md      # 서울 테라폼 가이드
-│   ├── Terraform_DR_Tokyo.md        # 도쿄 테라폼 가이드
+│   ├── Terraform_Main_Osaka.md      # 오사카 테라폼 가이드
+│   ├── Terraform_DR_Mumbai.md        # 뭄바이 테라폼 가이드
 │   ├── cloudwatch-monitoring-guide.md # CloudWatch 모니터링 (EMF)
 │   ├── Project_Structure.md         # 📍 이 문서
 │   ├── Guide.md                     # 프로젝트 개요
@@ -154,7 +154,7 @@ bedrock_space/
 | **Frontend** | Next.js 15, React 19, TailwindCSS, shadcn/ui |
 | **Backend** | Next.js App Router API Routes |
 | **AI** | AWS Bedrock (Claude Haiku 4.5, Nova Lite) |
-| **Database** | DynamoDB Global Tables (서울 ↔ 도쿄) |
+| **Database** | DynamoDB Global Tables (오사카 ↔ 뭄바이) |
 | **인프라** | Terraform, EC2 Auto Scaling, ALB |
 | **모노레포** | Turborepo, pnpm/npm workspaces |
 | **배포** | PM2, Docker (선택) |
@@ -177,8 +177,8 @@ bedrock_space/
 | `Bedrock_Technical_Guide.md` | Bedrock Cross-Region Inference, 프롬프트 캐싱, Fallback 전략 |
 | `Chatbot_Prompt_Guide.md` | AI 챗봇 프롬프트 엔지니어링 가이드 |
 | `DynamoDB_Schema.md` | 4개 테이블 스키마, TTL, GSI, Global Table |
-| `Terraform_Main_Seoul.md` | 서울 리전 인프라 테라폼 코드 |
-| `Terraform_DR_Tokyo.md` | 도쿄 DR 리전 Pilot Light 테라폼 코드 |
+| `Terraform_Main_Osaka.md` | 오사카 리전 인프라 테라폼 코드 |
+| `Terraform_DR_Mumbai.md` | 뭄바이 DR 리전 Pilot Light 테라폼 코드 |
 | `Instance_Deployment_Guide.md` | EC2 인스턴스 수동 배포 가이드 |
 | `DR_Recovery_Test_Guide.md` | DR 복구 테스트 절차 |
 | `cloudwatch-monitoring-guide.md` | EMF 기반 메트릭 수집 가이드 |
@@ -196,7 +196,7 @@ npm run dev
 
 # 3. 브라우저 접속
 # Frontend: http://localhost:3000
-# API: http://localhost:3001/api/health
+# API: http://localhost:3001/ap-northeast-3h
 ```
 
 ---

@@ -1,5 +1,5 @@
 # =============================================================================
-# Variables - Seoul Test (GoldenAMI 생성용)
+# Application Load Balancer - Osaka Test (GoldenAMI 생성용)
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -149,7 +149,7 @@ variable "route53_zone_id" {
 variable "acm_certificate_arn" {
   description = "ACM SSL 인증서 ARN"
   type        = string
-  default     = "arn:aws:acm:ap-northeast-2:626614672806:certificate/56b9d39f-fd74-4296-9982-ea14bfc20c78"
+  default     = "arn:aws:acm:ap-northeast-3:626614672806:certificate/56b9d39f-fd74-4296-9982-ea14bfc20c78"
 }
 
 # -----------------------------------------------------------------------------

@@ -1,38 +1,38 @@
 # DR 로컬 테스트 가이드
 
-> **목적**: 로컬 환경에서 환경변수만 변경하여 서울 ↔ 도쿄 리전 전환 테스트  
+> **목적**: 로컬 환경에서 환경변수만 변경하여 오사카 ↔ 뭄바이 리전 전환 테스트  
 > **대상**: DR_RESERVED, DR_RECOVERED 상태 및 UI 검증
 
 ---
 
 ## 📋 사전 준비
 
-1. DynamoDB Global Table이 서울(ap-northeast-2)과 도쿄(ap-northeast-1)에 복제되어 있어야 함
+1. DynamoDB Global Table이 오사카(ap-northeast-3)과 뭄바이(ap-south-1)에 복제되어 있어야 함
 2. AWS 자격 증명이 양쪽 리전 모두 접근 가능해야 함
 
 ---
 
 ## 🔧 환경변수 설정
 
-### 1. 서울 리전 (Main - 정상 상태)
+### 1. 오사카 리전 (Main - 정상 상태)
 
 **`apps/web/.env.local`** 또는 터미널에서:
 
 ```bash
-# 서울 리전 설정 (기본값)
-export AWS_REGION=ap-northeast-2
+# 오사카 리전 설정 (기본값)
+export AWS_REGION=ap-northeast-3
 export DR_RECOVERY_MODE=false
 export DR_RECOVERY_START_TIME=
 export DR_GRACE_PERIOD_MINUTES=30
 ```
 
-### 2. 도쿄 리전 (DR - 장애 복구 모드)
+### 2. 뭄바이 리전 (DR - 장애 복구 모드)
 
 **`apps/web/.env.local`** 또는 터미널에서:
 
 ```bash
-# 도쿄 리전 설정 (DR 모드)
-export AWS_REGION=ap-northeast-1
+# 뭄바이 리전 설정 (DR 모드)
+export AWS_REGION=ap-south-1
 export DR_RECOVERY_MODE=true
 export DR_RECOVERY_START_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")  # 현재 시간
 export DR_GRACE_PERIOD_MINUTES=30
@@ -40,7 +40,7 @@ export DR_GRACE_PERIOD_MINUTES=30
 
 > 💡 **PowerShell**에서는:
 > ```powershell
-> $env:AWS_REGION = "ap-northeast-1"
+> $env:AWS_REGION = "ap-south-1"
 > $env:DR_RECOVERY_MODE = "true"
 > $env:DR_RECOVERY_START_TIME = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 > $env:DR_GRACE_PERIOD_MINUTES = "15"
@@ -54,11 +54,11 @@ export DR_GRACE_PERIOD_MINUTES=30
 
 ---
 
-**STEP 1️⃣ 서울 리전에서 좌석 선점**
+**STEP 1️⃣ 오사카 리전에서 좌석 선점**
 
 ```powershell
-# 서울 모드로 서버 시작
-$env:AWS_REGION="ap-northeast-2"; $env:DR_RECOVERY_MODE="false"; $env:DR_RECOVERY_START_TIME=""; npm run clean; npm install; npm run dev
+# 오사카 모드로 서버 시작
+$env:AWS_REGION="ap-northeast-3"; $env:DR_RECOVERY_MODE="false"; $env:DR_RECOVERY_START_TIME=""; npm run clean; npm install; npm run dev
 ```
 
 1. 브라우저에서 `http://localhost:3000` 접속
@@ -75,11 +75,11 @@ $env:AWS_REGION="ap-northeast-2"; $env:DR_RECOVERY_MODE="false"; $env:DR_RECOVER
 
 ---
 
-**STEP 3️⃣ 도쿄 DR 모드로 서버 재시작**
+**STEP 3️⃣ 뭄바이 DR 모드로 서버 재시작**
 
 ```powershell
-# 도쿄 DR 모드로 서버 시작
-$env:AWS_REGION="ap-northeast-1"; $env:DR_RECOVERY_MODE="true"; $env:DR_RECOVERY_START_TIME=(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $env:DR_GRACE_PERIOD_MINUTES="30"; npm run clean; npm install; npm run dev
+# 뭄바이 DR 모드로 서버 시작
+$env:AWS_REGION="ap-south-1"; $env:DR_RECOVERY_MODE="true"; $env:DR_RECOVERY_START_TIME=(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"); $env:DR_GRACE_PERIOD_MINUTES="30"; npm run clean; npm install; npm run dev
 ```
 
 ---
