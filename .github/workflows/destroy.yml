@@ -1,53 +1,27 @@
-name: Destroy (Terraform / Select Region / Service)
+name: Destroy Terraform Stack (Select Region)
 
 on:
   workflow_dispatch:
     inputs:
       region:
         type: choice
-        description: "Target region"
+        description: "Target region to DESTROY"
         options: [main, dr]
         required: true
-
-      service:
-        type: choice
-        description: "Service to destroy"
-        options: [web, app]
-        required: true
-
       confirm:
         description: "Type DESTROY to confirm"
         required: true
 
 permissions:
   contents: read
+  id-token: write   # 🔐 OIDC 사용 중이면 유지
 
 jobs:
   destroy:
     runs-on: ubuntu-latest
 
-    env:
-      # ✅ 너 레포 경로에 맞게 수정
-      MAIN_DIR: terraform/main
-      DR_DIR: terraform/dr
-
-      # ✅ 서비스별 하위 폴더 (보통 web/app)
-      WEB_SUBDIR: web
-      APP_SUBDIR: app
-
     steps:
-      # (선택) 브랜치 가드: 필요 없으면 이 스텝 삭제해도 됨
-      - name: Guard - allow only test_stepfunction branch
-        shell: bash
-        run: |
-          echo "Running on branch: ${GITHUB_REF_NAME}"
-          if [ "${GITHUB_REF_NAME}" != "test_stepfunction" ]; then
-            echo "❌ This workflow must be run from 'test_stepfunction' branch."
-            exit 1
-          fi
-          echo "✅ Branch guard passed."
-
-      # 🔒 안전장치: DESTROY 입력 확인
+      # 🔒 안전장치
       - name: Confirm destroy
         shell: bash
         run: |
@@ -57,6 +31,7 @@ jobs:
           fi
           echo "✅ Destroy confirmed."
 
+      # 코드 체크아웃
       - uses: actions/checkout@v4
 
       # Terraform 설치
@@ -65,40 +40,38 @@ jobs:
         with:
           terraform_version: 1.6.6
 
-      # 대상 경로 계산
-      - name: Resolve terraform directory
+      # 대상 디렉토리 결정
+      - name: Resolve Terraform directory
         id: resolve
         shell: bash
         run: |
           set -euo pipefail
 
           if [ "${{ inputs.region }}" = "main" ]; then
-            BASE="${MAIN_DIR}"
+            TF_DIR="terraform/seoul-test"
           else
-            BASE="${DR_DIR}"
+            TF_DIR="terraform/tokyo-dr-test"
           fi
 
-          if [ "${{ inputs.service }}" = "web" ]; then
-            SVC="${WEB_SUBDIR}"
-          else
-            SVC="${APP_SUBDIR}"
-          fi
-
-          TARGET_DIR="${BASE}/${SVC}"
-          echo "TARGET_DIR=${TARGET_DIR}" >> "$GITHUB_OUTPUT"
-          echo "✅ Target dir: ${TARGET_DIR}"
-
-          if [ ! -d "${TARGET_DIR}" ]; then
-            echo "❌ Directory not found: ${TARGET_DIR}"
-            echo "   MAIN_DIR=${MAIN_DIR}, DR_DIR=${DR_DIR}, service=${{ inputs.service }}"
+          if [ ! -d "$TF_DIR" ]; then
+            echo "❌ Terraform directory not found: $TF_DIR"
             exit 1
           fi
 
-      # Destroy 실행
+          echo "TF_DIR=$TF_DIR" >> "$GITHUB_OUTPUT"
+          echo "🔥 Target destroy directory: $TF_DIR"
+
+      # Terraform init
       - name: Terraform init
-        working-directory: ${{ steps.resolve.outputs.TARGET_DIR }}
+        working-directory: ${{ steps.resolve.outputs.TF_DIR }}
         run: terraform init -input=false
 
+      # (선택) Destroy 계획 확인
+      - name: Terraform plan (destroy)
+        working-directory: ${{ steps.resolve.outputs.TF_DIR }}
+        run: terraform plan -destroy -input=false
+
+      # 🔥 실제 Destroy
       - name: Terraform destroy
-        working-directory: ${{ steps.resolve.outputs.TARGET_DIR }}
+        working-directory: ${{ steps.resolve.outputs.TF_DIR }}
         run: terraform destroy -auto-approve -input=false
