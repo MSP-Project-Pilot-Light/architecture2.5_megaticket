@@ -74,6 +74,9 @@ jobs:
           fi
           echo "flags=$TARGETS" >> $GITHUB_OUTPUT
 
+      - name: Create CI tfvars (Override default profile)
+        run: echo 'aws_profile = null' > ${{ steps.dir.outputs.path }}/_ci.auto.tfvars
+
       - name: Terraform Init
         working-directory: ${{ steps.dir.outputs.path }}
         run: terraform init
