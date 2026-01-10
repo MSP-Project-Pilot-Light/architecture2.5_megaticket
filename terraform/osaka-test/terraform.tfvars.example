@@ -1,12 +1,12 @@
 # =============================================================================
-# 변수 값 설정 - Seoul Test (GoldenAMI 생성용)
+# 변수 값 설정 - Osaka Test (GoldenAMI 생성용)
 # =============================================================================
 # ⚠️ 이 파일은 .gitignore에 추가하세요!
 # =============================================================================
 
 project_name = "MegaTicket"
 environment  = "test"
-aws_region   = "ap-northeast-2"
+aws_region   = "ap-northeast-3"
 aws_profile  = "default"
 
 # VPC CIDR (10.100.0.0/16 사용 - 기존 VPC와 충돌 방지)
@@ -17,7 +17,7 @@ private_subnet_a_cidr = "10.100.16.0/20"
 private_subnet_c_cidr = "10.100.32.0/20"
 
 # EC2 설정
-key_pair_name = "seungwan_seoul"
+key_pair_name = "seungwan_osaka"
 base_ami_id   = "ami-0b818a04bc9c2133c"  # Amazon Linux 2023 AMI 2023.9.20251208.0 x86_64 HVM kernel-6.1
 instance_type = "t2.medium"
 
