@@ -58,9 +58,9 @@ jobs:
         id: dir
         run: |
           if [ "${{ inputs.region }}" == "Main (Osaka)" ]; then
-            echo "path=architecture2.5_megaticket/terraform/seoul-test" >> $GITHUB_OUTPUT
+            echo "path=terraform/seoul-test" >> $GITHUB_OUTPUT
           else
-            echo "path=architecture2.5_megaticket/terraform/tokyo-dr-test" >> $GITHUB_OUTPUT
+            echo "path=terraform/tokyo-dr-test" >> $GITHUB_OUTPUT
           fi
 
       - name: Determine Targets
