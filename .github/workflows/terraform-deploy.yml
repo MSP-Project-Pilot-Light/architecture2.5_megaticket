@@ -75,14 +75,14 @@ jobs:
           echo "flags=$TARGETS" >> $GITHUB_OUTPUT
 
       - name: Create CI tfvars (Override default profile)
-        run: echo 'aws_profile = null' > ${{ steps.dir.outputs.path }}/_ci.auto.tfvars
+        run: echo 'aws_profile = null' > ${{ steps.dir.outputs.dir }}/_ci.auto.tfvars
 
       - name: Terraform Init
-        working-directory: ${{ steps.dir.outputs.path }}
+        working-directory: ${{ steps.dir.outputs.dir }}
         run: terraform init
 
       - name: Terraform Plan
-        working-directory: ${{ steps.dir.outputs.path }}
+        working-directory: ${{ steps.dir.outputs.dir }}
         run: |
           if [ "${{ inputs.action }}" == "destroy" ]; then
             terraform plan -destroy ${{ steps.targets.outputs.flags }} -out=tfplan
@@ -91,5 +91,5 @@ jobs:
           fi
 
       - name: Terraform Apply/Destroy
-        working-directory: ${{ steps.dir.outputs.path }}
+        working-directory: ${{ steps.dir.outputs.dir }}
         run: terraform apply -auto-approve tfplan
