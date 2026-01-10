@@ -1,0 +1,32 @@
+name: OIDC - AWS AssumeRole Test
+
+on:
+  workflow_dispatch: {}   # Actions 탭에서 수동 실행
+  push:
+    branches:
+      - main              # main에 push되면 실행 (원치 않으면 이 블록 삭제)
+
+permissions:
+  id-token: write         # OIDC 토큰 발급 필수
+  contents: read          # checkout/read 권한
+
+jobs:
+  oidc_test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::<AWS_ACCOUNT_ID>:role/oidc-github-architecture25-megaticket
+          aws-region: ap-northeast-2
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      # (선택) S3 목록 조회 - 권한 없으면 AccessDenied 뜨는게 정상
+      - name: List S3 buckets (optional)
+        run: aws s3 ls
