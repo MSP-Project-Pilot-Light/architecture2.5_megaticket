@@ -11,7 +11,7 @@
 오사카 리전(Primary)과 뭄바이 리전(DR)에 Pilot Light 인프라를 구축하고 운영하기 위한 가이드입니다.
 오사카/뭄바이 환경은 Terraform으로 완전히 분리되어 관리됩니다.
 
-| 항목 | 오사카 (seoul-test) | 뭄바이 (tokyo-dr-test) |
+| 항목 | 오사카 (osaka-test) | 뭄바이 (mumbai-dr-test) |
 |------|-------------------|----------------------|
 | **역할** | **Primary (Active)** | **DR (Standby)** |
 | **VPC CIDR** | 10.100.0.0/16 | 10.1.0.0/16 |
@@ -27,7 +27,7 @@
 
 ### 1. 평소 운영 (Daily Operations)
 필요할 때 `terraform apply` (생성/수정) 또는 `terraform destroy` (삭제)만 하시면 됩니다.
-오사카 폴더(`seoul-test`)와 뭄바이 폴더(`tokyo-dr-test`)가 완전히 독립되어 있어서, 서로 영향 없이 자유롭게 생성하고 삭제할 수 있습니다.
+오사카 폴더(`osaka-test`)와 뭄바이 폴더(`mumbai-dr-test`)가 완전히 독립되어 있어서, 서로 영향 없이 자유롭게 생성하고 삭제할 수 있습니다.
 
 ### 2. 새 버전 배포 및 AMI 업데이트 (Release Process)
 새로운 기능이 개발되어 배포해야 할 때의 절차입니다.
@@ -36,7 +36,7 @@
 2.  **Golden AMI 생성**: 오사카 Web/App 인스턴스로 새로운 Golden AMI를 생성합니다. (예: `ami-0abc...`)
 3.  **AMI 복사**: 생성된 AMI를 뭄바이 리전(`ap-south-1`)으로 복사합니다.
 4.  **Terraform 수정**:
-    - 뭄바이 Terraform 폴더(`tokyo-dr-test`)의 `variables.tf` (또는 `terraform.tfvars`)에서 `web_ami_id`, `app_ami_id`를 새로운 AMI ID로 변경합니다.
+    - 뭄바이 Terraform 폴더(`mumbai-dr-test`)의 `variables.tf` (또는 `terraform.tfvars`)에서 `web_ami_id`, `app_ami_id`를 새로운 AMI ID로 변경합니다.
 5.  **배포**:
     - `terraform apply` 실행! 🚀
     - 뭄바이 Auto Scaling Group(ASG)이 자동으로 감지하여 **새 AMI로 인스턴스를 교체**합니다.
@@ -49,7 +49,7 @@
 ### Step 1: 오사카 리전 배포
 
 ```bash
-cd terraform/seoul-test
+cd terraform/osaka-test
 terraform init
 terraform apply
 ```
@@ -64,7 +64,7 @@ terraform apply
 ### Step 3: 뭄바이 DR 리전 배포
 
 ```bash
-cd terraform/tokyo-dr-test
+cd terraform/mumbai-dr-test
 
 # 1. 초기화
 terraform init
