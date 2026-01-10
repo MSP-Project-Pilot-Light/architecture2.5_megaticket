@@ -1,4 +1,4 @@
-name: Destroy (Select Region / Service)
+name: Destroy (Terraform / Select Region / Service)
 
 on:
   workflow_dispatch:
@@ -8,22 +8,48 @@ on:
         description: "Target region"
         options: [main, dr]
         required: true
+
       service:
         type: choice
         description: "Service to destroy"
         options: [web, app]
         required: true
+
       confirm:
         description: "Type DESTROY to confirm"
         required: true
+
+permissions:
+  contents: read
 
 jobs:
   destroy:
     runs-on: ubuntu-latest
 
+    env:
+      # ✅ 너 레포 경로에 맞게 수정
+      MAIN_DIR: terraform/main
+      DR_DIR: terraform/dr
+
+      # ✅ 서비스별 하위 폴더 (보통 web/app)
+      WEB_SUBDIR: web
+      APP_SUBDIR: app
+
     steps:
-      # 🔒 안전 가드 (DESTROY 입력 안 하면 즉시 종료)
+      # (선택) 브랜치 가드: 필요 없으면 이 스텝 삭제해도 됨
+      - name: Guard - allow only test_stepfunction branch
+        shell: bash
+        run: |
+          echo "Running on branch: ${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_NAME}" != "test_stepfunction" ]; then
+            echo "❌ This workflow must be run from 'test_stepfunction' branch."
+            exit 1
+          fi
+          echo "✅ Branch guard passed."
+
+      # 🔒 안전장치: DESTROY 입력 확인
       - name: Confirm destroy
+        shell: bash
         run: |
           if [ "${{ inputs.confirm }}" != "DESTROY" ]; then
             echo "❌ Destroy not confirmed. Type DESTROY to proceed."
@@ -33,23 +59,46 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      # Terraform 설치
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
         with:
-          node-version: 20
+          terraform_version: 1.6.6
 
-      - name: Install dependencies
-        run: npm install
-
-      # 🔥 WEB destroy
-      - name: Destroy WEB
-        if: ${{ inputs.service == 'web' }}
+      # 대상 경로 계산
+      - name: Resolve terraform directory
+        id: resolve
+        shell: bash
         run: |
-          echo "🔥 Destroying WEB in region: ${{ inputs.region }}"
-          npm run destroy:web -- --region=${{ inputs.region }}
+          set -euo pipefail
 
-      # 🔥 APP destroy
-      - name: Destroy APP
-        if: ${{ inputs.service == 'app' }}
-        run: |
-          echo "🔥 Destroying APP in region: ${{ inputs.region }}"
-          npm run destroy:app -- --region=${{ inputs.region }}
+          if [ "${{ inputs.region }}" = "main" ]; then
+            BASE="${MAIN_DIR}"
+          else
+            BASE="${DR_DIR}"
+          fi
+
+          if [ "${{ inputs.service }}" = "web" ]; then
+            SVC="${WEB_SUBDIR}"
+          else
+            SVC="${APP_SUBDIR}"
+          fi
+
+          TARGET_DIR="${BASE}/${SVC}"
+          echo "TARGET_DIR=${TARGET_DIR}" >> "$GITHUB_OUTPUT"
+          echo "✅ Target dir: ${TARGET_DIR}"
+
+          if [ ! -d "${TARGET_DIR}" ]; then
+            echo "❌ Directory not found: ${TARGET_DIR}"
+            echo "   MAIN_DIR=${MAIN_DIR}, DR_DIR=${DR_DIR}, service=${{ inputs.service }}"
+            exit 1
+          fi
+
+      # Destroy 실행
+      - name: Terraform init
+        working-directory: ${{ steps.resolve.outputs.TARGET_DIR }}
+        run: terraform init -input=false
+
+      - name: Terraform destroy
+        working-directory: ${{ steps.resolve.outputs.TARGET_DIR }}
+        run: terraform destroy -auto-approve -input=false
