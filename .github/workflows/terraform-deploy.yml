@@ -1,0 +1,92 @@
+name: Terraform Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Terraform Action'
+        required: true
+        default: 'apply'
+        type: choice
+        options:
+          - apply
+          - destroy
+      region:
+        description: 'Target Region'
+        required: true
+        default: 'Main (Osaka)'
+        type: choice
+        options:
+          - 'Main (Osaka)'
+          - 'DR (Mumbai)'
+      component:
+        description: 'Target Component'
+        required: true
+        default: 'All'
+        type: choice
+        options:
+          - All
+          - Web
+          - App
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform ${{ inputs.action }} - ${{ inputs.region }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ inputs.region == 'Main (Osaka)' && 'ap-northeast-3' || 'ap-south-1' }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Determine Working Directory
+        id: dir
+        run: |
+          if [ "${{ inputs.region }}" == "Main (Osaka)" ]; then
+            echo "path=architecture2.5_megaticket/terraform/seoul-test" >> $GITHUB_OUTPUT
+          else
+            echo "path=architecture2.5_megaticket/terraform/tokyo-dr-test" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine Targets
+        id: targets
+        run: |
+          TARGETS=""
+          if [ "${{ inputs.component }}" == "Web" ]; then
+            TARGETS="-target=aws_launch_template.web -target=aws_autoscaling_group.web"
+          elif [ "${{ inputs.component }}" == "App" ]; then
+            TARGETS="-target=aws_launch_template.app -target=aws_autoscaling_group.app"
+          fi
+          echo "flags=$TARGETS" >> $GITHUB_OUTPUT
+
+      - name: Terraform Init
+        working-directory: ${{ steps.dir.outputs.path }}
+        run: terraform init
+
+      - name: Terraform Plan
+        working-directory: ${{ steps.dir.outputs.path }}
+        run: |
+          if [ "${{ inputs.action }}" == "destroy" ]; then
+            terraform plan -destroy ${{ steps.targets.outputs.flags }} -out=tfplan
+          else
+            terraform plan ${{ steps.targets.outputs.flags }} -out=tfplan
+          fi
+
+      - name: Terraform Apply/Destroy
+        working-directory: ${{ steps.dir.outputs.path }}
+        run: terraform apply -auto-approve tfplan

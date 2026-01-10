@@ -18,9 +18,9 @@ variable "environment" {
 }
 
 variable "aws_region" {
-  description = "AWS 리전 (도쿄)"
+  description = "AWS 리전 (뭄바이)"
   type        = string
-  default     = "ap-northeast-1"
+  default     = "ap-south-1"
 }
 
 variable "aws_profile" {
@@ -66,9 +66,9 @@ variable "private_subnet_c_cidr" {
 # EC2 설정
 # -----------------------------------------------------------------------------
 variable "key_pair_name" {
-  description = "EC2 SSH 키 페어 이름 (도쿄 리전)"
+  description = "EC2 SSH 키 페어 이름 (뭄바이 리전)"
   type        = string
-  default     = "seungwan_tokyo"
+  default     = "seungwan_mumbai"
 }
 
 # ⚠️ AMI는 Step Function에서 관리 - 테라폼에서 관리하지 않음

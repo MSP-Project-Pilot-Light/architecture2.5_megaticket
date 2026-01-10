@@ -43,11 +43,11 @@ export function RegionIndicator() {
     if (!region) return null
 
     // Visual indicator for DR/Failover regions
-    const isMainRegion = region === 'ap-northeast-2'
+    const isMainRegion = region === 'ap-northeast-3'
 
     const getRegionName = (r: string) => {
-        if (r === 'ap-northeast-2') return '(서울)';
-        if (r === 'ap-northeast-1') return '(도쿄)';
+        if (r === 'ap-northeast-3') return '(오사카)';
+        if (r === 'ap-south-1') return '(뭄바이)';
         return '';
     };
 

@@ -12,7 +12,7 @@ import json
 import time
 
 # 환경 변수 또는 상수
-REGION = "ap-northeast-1"  # 도쿄 리전
+REGION = "ap-south-1"  # 뭄바이 리전
 PROJECT_NAME = "MegaTicket"
 
 # VPC/Subnet 정보 (Terraform outputs 또는 SSM Parameter Store에서 가져오기)
@@ -258,13 +258,13 @@ STEP_FUNCTION_DEFINITION = """
   "States": {
     "CreateNLB": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:ap-northeast-1:ACCOUNT_ID:function:DR-CreateNLB",
+      "Resource": "arn:aws:lambda:ap-south-1:ACCOUNT_ID:function:DR-CreateNLB",
       "ResultPath": "$.nlb",
       "Next": "UpdateWebLaunchTemplate"
     },
     "UpdateWebLaunchTemplate": {
       "Type": "Task",
-      "Resource": "arn:aws:lambda:ap-northeast-1:ACCOUNT_ID:function:DR-UpdateWebLT",
+      "Resource": "arn:aws:lambda:ap-south-1:ACCOUNT_ID:function:DR-UpdateWebLT",
       "InputPath": "$.nlb",
       "ResultPath": "$.web_lt_update",
       "Next": "IncreaseASGCapacity"

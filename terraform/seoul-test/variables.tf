@@ -20,7 +20,7 @@ variable "environment" {
 variable "aws_region" {
   description = "AWS 리전"
   type        = string
-  default     = "ap-northeast-2"
+  default     = "ap-northeast-3"
 }
 
 variable "aws_profile" {
@@ -68,7 +68,7 @@ variable "private_subnet_c_cidr" {
 variable "key_pair_name" {
   description = "EC2 SSH 키 페어 이름 (SSM 사용 시 불필요)"
   type        = string
-  default     = "seungwan_seoul"
+  default     = "seungwan_osaka"
 }
 
 variable "base_ami_id" {
