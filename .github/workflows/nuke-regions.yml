@@ -1,0 +1,87 @@
+name: ☢️ NUKE REGIONS (Cleanup)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_scope:
+        description: '⚠️ DELETION TARGET (Select carefully)'
+        required: true
+        default: 'SELECT_TARGET'
+        type: choice
+        options:
+          - 'SELECT_TARGET'
+          - 'Osaka (ap-northeast-3) ONLY'
+          - 'Mumbai (ap-south-1) ONLY'
+          - '💀 ALL (Osaka AND Mumbai)'
+      confirmation:
+        description: 'Type "NUKE-CONFIRM" to proceed'
+        required: true
+
+jobs:
+  # ======================================================================================
+  # 1. OSAKA CLEANUP JOB
+  # ======================================================================================
+  nuke-osaka:
+    name: 🧹 Destroy Osaka Infrastructure
+    if: ${{ (inputs.target_scope == 'Osaka (ap-northeast-3) ONLY' || inputs.target_scope == '💀 ALL (Osaka AND Mumbai)') && inputs.confirmation == 'NUKE-CONFIRM' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: terraform/osaka-test
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (Osaka)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ap-northeast-3  # STRICTLY OSAKA
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Create CI tfvars (Force Empty Profile)
+        run: echo 'aws_profile = null' > _ci.auto.tfvars
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Destroy (Auto-Approve)
+        run: terraform destroy -auto-approve
+
+  # ======================================================================================
+  # 2. MUMBAI CLEANUP JOB
+  # ======================================================================================
+  nuke-mumbai:
+    name: 🧹 Destroy Mumbai Infrastructure
+    if: ${{ (inputs.target_scope == 'Mumbai (ap-south-1) ONLY' || inputs.target_scope == '💀 ALL (Osaka AND Mumbai)') && inputs.confirmation == 'NUKE-CONFIRM' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: terraform/mumbai-dr-test
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (Mumbai)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ap-south-1  # STRICTLY MUMBAI
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Create CI tfvars (Force Empty Profile)
+        run: echo 'aws_profile = null' > _ci.auto.tfvars
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Destroy (Auto-Approve)
+        run: terraform destroy -auto-approve
