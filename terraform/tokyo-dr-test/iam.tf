@@ -6,7 +6,7 @@
 # EC2 IAM Role (SSM + DynamoDB + Bedrock + CloudWatch)
 # -----------------------------------------------------------------------------
 resource "aws_iam_role" "ec2_role" {
-  name = "${var.project_name}-DR-EC2-Role"
+  name = "${var.project_name}-Mumbai-EC2-Role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -22,7 +22,7 @@ resource "aws_iam_role" "ec2_role" {
   })
 
   tags = {
-    Name = "${var.project_name}-DR-EC2-Role"
+    Name = "${var.project_name}-Mumbai-EC2-Role"
   }
 }
 
@@ -127,6 +127,6 @@ resource "aws_iam_role_policy" "cloudwatch_policy" {
 # Instance Profile
 # -----------------------------------------------------------------------------
 resource "aws_iam_instance_profile" "ec2_profile" {
-  name = "${var.project_name}-DR-EC2-Profile"
+  name = "${var.project_name}-Mumbai-EC2-Profile"
   role = aws_iam_role.ec2_role.name
 }
